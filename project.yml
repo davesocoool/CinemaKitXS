@@ -1,0 +1,54 @@
+name: CinemaKitXS
+options:
+  bundleIdPrefix: com.personal
+  deploymentTarget:
+    iOS: "17.0"
+  xcodeVersion: "16.0"
+
+targets:
+  CinemaKitXS:
+    type: application
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources:
+      - path: CinemaKitXS
+    info:
+      path: CinemaKitXS/Info.plist
+      properties:
+        CFBundleDisplayName: CinemaKit XS
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        UIRequiresFullScreen: true
+        UIStatusBarHidden: true
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        NSCameraUsageDescription: "CinemaKit XS requires camera access to capture RAW and Log cinema footage."
+        NSMicrophoneUsageDescription: "CinemaKit XS requires microphone access to record 48 kHz 24-bit production audio."
+        NSMotionUsageDescription: "CinemaKit XS uses gyroscope data for Gyroflow stabilization logs and the digital spirit level."
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.personal.cinemakitxs
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+        IPHONEOS_DEPLOYMENT_TARGET: "17.0"
+        ENABLE_BITCODE: NO
+        MTL_ENABLE_FAST_MATH: YES
+        CODE_SIGN_STYLE: Manual
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+    dependencies:
+      - sdk: AVFoundation.framework
+      - sdk: Metal.framework
+      - sdk: MetalKit.framework
+      - sdk: VideoToolbox.framework
+      - sdk: CoreMedia.framework
+      - sdk: CoreVideo.framework
+      - sdk: CoreMotion.framework
+      - sdk: CoreImage.framework
+      - sdk: AudioToolbox.framework
+      - sdk: UniformTypeIdentifiers.framework

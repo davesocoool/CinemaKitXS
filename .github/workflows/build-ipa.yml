@@ -1,0 +1,60 @@
+name: Build CinemaKitXS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-ios:
+    name: Build Unsigned iOS IPA
+    runs-on: macos-15
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Latest Stable Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+          xcodebuild -version
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode Project
+        run: xcodegen generate
+
+      - name: Build Unsigned Release App Bundle
+        run: |
+          xcodebuild \
+            -project CinemaKitXS.xcodeproj \
+            -scheme CinemaKitXS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build
+
+      - name: Package Unsigned .ipa
+        run: |
+          APP_PATH="build/Build/Products/Release-iphoneos/CinemaKitXS.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: CinemaKitXS.app not found at $APP_PATH"
+            exit 1
+          fi
+          mkdir -p Payload
+          cp -r "$APP_PATH" Payload/
+          zip -r -y CinemaKitXS.ipa Payload
+          ls -lh CinemaKitXS.ipa
+
+      - name: Upload CinemaKitXS.ipa Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: CinemaKitXS-iOS-IPA
+          path: CinemaKitXS.ipa
+          retention-days: 30
