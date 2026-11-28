@@ -420,7 +420,7 @@ extension RawBurstEngine: AVCapturePhotoCaptureDelegate {
 
             // Full Open Gate (4032x3024): write Apple's native 14-bit DNG directly (zero pixel copy).
             if ctx.preset.resolution.isFullOpenGateSensor {
-                return photo.fileDataRepresentation(withCustomizer: customizer)
+                return photo.fileDataRepresentation(with: customizer)
             }
 
             // Cropped or 2x2-binned RAW modes: preserve exact sensor calibration tags + RGGB phase.
@@ -449,7 +449,7 @@ extension RawBurstEngine: AVCapturePhotoCaptureDelegate {
                 return builtDNG
             }
 
-            return photo.fileDataRepresentation(withCustomizer: customizer)
+            return photo.fileDataRepresentation(with: customizer)
         }
 
         guard let dngData = encodedDNG else {
