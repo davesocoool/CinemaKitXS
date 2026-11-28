@@ -1,0 +1,59 @@
+workflows:
+  build-cinemakitxs-ipa:
+    name: Build CinemaKitXS Unsigned IPA
+    max_build_duration: 30
+    instance_type: mac_mini_m2
+    environment:
+      xcode: latest
+    triggering:
+      events:
+        - push
+      branch_patterns:
+        - pattern: main
+          include: true
+          source: true
+    scripts:
+      - name: Check Xcode and install XcodeGen
+        script: |
+          set -euo pipefail
+          xcodebuild -version
+          if ! command -v xcodegen >/dev/null 2>&1; then
+            brew install xcodegen
+          fi
+          xcodegen --version
+      - name: Generate Xcode project
+        script: |
+          set -euo pipefail
+          xcodegen generate
+      - name: Build unsigned iOS Release app bundle
+        script: |
+          set -euo pipefail
+          mkdir -p /tmp/xcodebuild_logs
+          xcodebuild \
+            -project CinemaKitXS.xcodeproj \
+            -scheme CinemaKitXS \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            clean build 2>&1 | tee /tmp/xcodebuild_logs/cinemakitxs_build.log
+      - name: Package unsigned CinemaKitXS.ipa
+        script: |
+          set -euo pipefail
+          APP_PATH="build/Build/Products/Release-iphoneos/CinemaKitXS.app"
+          if [ ! -d "$APP_PATH" ]; then
+            echo "Error: CinemaKitXS.app not found at $APP_PATH"
+            exit 1
+          fi
+          rm -rf Payload build/CinemaKitXS.ipa
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r -y build/CinemaKitXS.ipa Payload
+          ls -lh build/CinemaKitXS.ipa
+    artifacts:
+      - build/CinemaKitXS.ipa
+      - /tmp/xcodebuild_logs/*.log
